@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SKU 包裹重量与尺寸查询</title>
+  <style>
+:root{font-family:Inter,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:#202124;background:#f5f2ed;line-height:1.5}*{box-sizing:border-box}body{margin:0}.shell{max-width:1040px;margin:auto;padding:56px 24px 36px}.eyebrow{margin:0;color:#f96302;font-weight:800;letter-spacing:.14em;font-size:12px}h1{font-size:clamp(34px,6vw,64px);line-height:1.05;margin:8px 0 12px;letter-spacing:-.04em}.subtitle{margin:0 0 32px;color:#62666b;font-size:18px}.search-panel,.result,.catalog{background:#fff;border:1px solid #e6e0d8;border-radius:18px;box-shadow:0 10px 30px rgba(50,40,30,.06)}.search-panel{padding:22px}.search-panel label{display:block;font-weight:700;margin-bottom:8px}.search-row{display:flex;gap:10px}input{width:100%;font:inherit;font-size:18px;padding:14px 16px;border:2px solid #cbc4ba;border-radius:10px;text-transform:uppercase}input:focus{outline:3px solid rgba(249,99,2,.18);border-color:#f96302}button{border:0;border-radius:10px;padding:0 20px;background:#262626;color:#fff;font:inherit;font-weight:700;cursor:pointer}.status{min-height:24px;margin:10px 0 0;color:#73777c}.result{margin-top:18px;padding:22px}.result-title{display:flex;justify-content:space-between;gap:20px;border-bottom:1px solid #ece7e0;padding-bottom:14px}.result-title span{color:#6a6e73}.result-title strong{font-size:20px}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding-top:18px}.metrics article{background:#fff7f1;border-radius:12px;padding:16px}.metrics span{display:block;color:#7a5a45}.metrics strong{font-size:28px;margin-right:4px}.metrics small{color:#7a5a45}.catalog{margin-top:26px;overflow:hidden}.catalog-heading{display:flex;align-items:center;justify-content:space-between;padding:20px 22px}.catalog h2{font-size:18px;margin:0}.catalog-heading span{color:#777}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:right;padding:12px 20px;border-top:1px solid #ece7e0}th{background:#292929;color:#fff;font-size:13px}th:first-child,td:first-child{text-align:left;font-weight:700}tbody tr[data-visible="false"]{display:none}tbody tr:hover{background:#fff7f1}footer{color:#777;font-size:13px;margin:22px 4px}@media(max-width:650px){.shell{padding:34px 14px}.search-row{flex-direction:column}button{height:48px}.metrics{grid-template-columns:repeat(2,1fr)}th,td{padding:11px 14px}}
+
+</style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <p class="eyebrow">FULFILLMENT TOOL</p>
+      <h1>SKU 包裹信息查询</h1>
+      <p class="subtitle">输入SKU，读取出货重量及外箱尺寸。</p>
+    </header>
+    <section class="search-panel" aria-label="SKU查询">
+      <label for="sku-search">SKU</label>
+      <div class="search-row">
+        <input id="sku-search" type="search" autocomplete="off" placeholder="例如 HP174-G30" autofocus>
+        <button id="clear-button" type="button">清除</button>
+      </div>
+      <p id="status" class="status" aria-live="polite"></p>
+    </section>
+    <section id="result" class="result" hidden>
+      <div class="result-title">
+        <span>匹配结果</span>
+        <strong id="result-sku"></strong>
+      </div>
+      <div class="metrics">
+        <article><span>重量</span><strong id="weight"></strong><small>lb</small></article>
+        <article><span>长</span><strong id="length"></strong><small>in</small></article>
+        <article><span>宽</span><strong id="width"></strong><small>in</small></article>
+        <article><span>高</span><strong id="height"></strong><small>in</small></article>
+      </div>
+    </section>
+    <section class="catalog">
+      <div class="catalog-heading"><h2>全部SKU</h2><span id="count"></span></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>SKU</th><th>重量 (lb)</th><th>长 (in)</th><th>宽 (in)</th><th>高 (in)</th></tr></thead>
+          <tbody id="product-rows"></tbody>
+        </table>
+      </div>
+    </section>
+    <footer>数据来源：SKU对应重量尺寸.xlsx</footer>
+  </main>
+  <script>
+window.PRODUCTS = [
+  {sku:"SGW-R12A82M",weight:22.27,length:18.31,width:17.72,height:10.04},
+  {sku:"AW2512US",weight:20.6,length:10,width:16,height:19.5},
+  {sku:"AW2512US-MB",weight:20.6,length:10,width:16,height:19.5},
+  {sku:"AW3012US",weight:26.1,length:10.3,width:17,height:20.5},
+  {sku:"AW3012US-MB",weight:26.1,length:10.3,width:17,height:20.5},
+  {sku:"AW4058US",weight:32,length:11.8,width:19.5,height:22.45},
+  {sku:"AW4058US-LG",weight:32,length:11.8,width:19.5,height:22.45},
+  {sku:"AW4058US-MB",weight:32.1,length:11.8,width:19.5,height:22.45},
+  {sku:"AW4012US",weight:32.8,length:11.8,width:19.5,height:22.45},
+  {sku:"AW4012US-LG",weight:32.6,length:11.8,width:19.5,height:22.45},
+  {sku:"AW4012US-MB",weight:33.1,length:11.8,width:19.5,height:22.45},
+  {sku:"AW5012US",weight:43.5,length:12.2,width:20.7,height:24.6},
+  {sku:"AW5058US",weight:41.8,length:12.2,width:20.7,height:24.6},
+  {sku:"HC03BUS",weight:39.5,length:24.4,width:17.52,height:17.32},
+  {sku:"SW5US",weight:30,length:22.45,width:19.3,height:18.5},
+  {sku:"SW8US",weight:25.2,length:19.68,width:19.3,height:17.72},
+  {sku:"HP135-G30B",weight:46.74,length:22.05,width:20.28,height:14.96},
+  {sku:"HP135-G30A",weight:47.4,length:22.05,width:20.28,height:14.96},
+  {sku:"HP174-G30",weight:68.12,length:22.05,width:21.46,height:14.96}
+];
+
+const products = window.PRODUCTS;
+const search = document.querySelector('#sku-search');
+const clear = document.querySelector('#clear-button');
+const result = document.querySelector('#result');
+const status = document.querySelector('#status');
+const tbody = document.querySelector('#product-rows');
+const fields = {sku:document.querySelector('#result-sku'),weight:document.querySelector('#weight'),length:document.querySelector('#length'),width:document.querySelector('#width'),height:document.querySelector('#height')};
+
+const format = value => Number(value).toFixed(2).replace(/\.00$/,'');
+products.forEach(p => {
+  const tr=document.createElement('tr');
+  tr.dataset.sku=p.sku;
+  tr.innerHTML=`<td>${p.sku}</td><td>${format(p.weight)}</td><td>${format(p.length)}</td><td>${format(p.width)}</td><td>${format(p.height)}</td>`;
+  tr.addEventListener('click',()=>{search.value=p.sku;update();scrollTo({top:0,behavior:'smooth'});});
+  tbody.appendChild(tr);
+});
+document.querySelector('#count').textContent=`${products.length} 个SKU`;
+
+function update(){
+  const query=search.value.trim().toUpperCase();
+  const exact=products.find(p=>p.sku===query);
+  let visible=0;
+  tbody.querySelectorAll('tr').forEach(tr=>{const show=!query||tr.dataset.sku.includes(query);tr.dataset.visible=String(show);if(show)visible++;});
+  if(exact){
+    fields.sku.textContent=exact.sku;
+    for(const key of ['weight','length','width','height']) fields[key].textContent=format(exact[key]);
+    result.hidden=false; status.textContent='已找到精确匹配。';
+  }else{
+    result.hidden=true;
+    status.textContent=query?(visible?`找到 ${visible} 个相近SKU，请继续输入或点击结果。`:'未找到该SKU，请检查型号。'):'';
+  }
+}
+search.addEventListener('input',update);
+clear.addEventListener('click',()=>{search.value='';update();search.focus();});
+
+  </script>
+</body>
+</html>
